@@ -57,6 +57,9 @@ const postprocessor: MarkdownPostProcessor = (el, ctx) => {
 
   const file = plug.app.metadataCache.getFirstLinkpathDest(sourcePath, '/')!;
   const bannerData = extractBannerData(frontmatter, file);
+  if (embed === 'internal' && !getSetting('showHeaderInInternalEmbed')) {
+    bannerData.header = '';
+  }
 
   if (shouldDisplayBanner(bannerData)) {
     const props: BannerProps = {
@@ -84,6 +87,7 @@ export const registerReadingBannerEvents = () => {
   registerSettingChangeEvent([
     'frontmatterField',
     'showInInternalEmbed',
+    'showHeaderInInternalEmbed',
     'useHeaderByDefault',
     'defaultHeaderValue'
   ], rerender);

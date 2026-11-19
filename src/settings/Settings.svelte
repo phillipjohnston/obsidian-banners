@@ -95,6 +95,13 @@
       <CssLengthFragment />
     </span>
   </InputSetting>
+  <ToggleSetting key="showHeaderInInternalEmbed">
+    <span slot="name">Show header in internal embed</span>
+    <span slot="description">
+      Display the banner header within an internal embed. When disabled, embeds only show the
+      banner image (if any), so a header-only banner disappears entirely
+    </span>
+  </ToggleSetting>
   <ToggleSetting key="enableDragInInternalEmbed">
     <span slot="name">Enable drag in internal embed</span>
     <span slot="description">Allow banner dragging from within an internal embed</span>

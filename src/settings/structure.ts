@@ -12,6 +12,7 @@ export interface BannerSettings {
   adjustWidthToReadableLineWidth: boolean;
   showInInternalEmbed: boolean;
   internalEmbedHeight: LengthValue;
+  showHeaderInInternalEmbed: boolean;
   showInPopover: boolean;
   popoverHeight: LengthValue;
   bannerDragModifier: BannerDragModOption;
@@ -44,6 +45,7 @@ export const DEFAULT_SETTINGS: BannerSettings = {
   adjustWidthToReadableLineWidth: false,
   showInInternalEmbed: true,
   internalEmbedHeight: 200,
+  showHeaderInInternalEmbed: true,
   showInPopover: true,
   popoverHeight: 120,
   bannerDragModifier: 'None',
