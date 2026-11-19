@@ -78,13 +78,17 @@ export const extractBannerData = (
   frontmatter: Record<string, unknown> = {},
   file: TFile
 ): BannerData => {
-  return Object.entries(READ_MAP).reduce((data, [suffix, item]) => {
+  const data = Object.entries(READ_MAP).reduce((data, [suffix, item]) => {
     const { key, transform } = item;
     const yamlKey = getYamlKey(suffix);
     const rawValue = frontmatter[yamlKey];
     data[key] = transform ? transform(rawValue, file) : rawValue;
     return data;
   }, {} as Record<keyof BannerData, unknown>) as BannerData;
+
+  // Headers (default or explicit) only show alongside a banner image
+  if (!data.source) data.header = '';
+  return data;
 };
 
 // Helper to extract banner data from a given file
