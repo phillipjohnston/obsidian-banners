@@ -23,8 +23,8 @@ const upsertBannerFromState = (state: EditorState, bannerData: BannerData) => {
   if (hasBanner(leaf.id)) {
     updateBanner(props, leaf.id);
   } else {
-    const el = dom.querySelector<HTMLElement>(`.${SCROLLER_CLASS}`)!;
-    createBanner(props, el, leaf.id);
+    const el = dom.querySelector<HTMLElement>(`.${SCROLLER_CLASS}`);
+    if (el) createBanner(props, el, leaf.id);
   }
 };
 

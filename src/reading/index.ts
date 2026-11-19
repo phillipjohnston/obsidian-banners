@@ -43,6 +43,11 @@ const postprocessor: MarkdownPostProcessor = (el, ctx) => {
     sourcePath
   } = ctx;
 
+  /* Obsidian also runs post-processors on fragments that aren't a note's preview (e.g. each
+  Live Preview table cell), which render into a detached container. Skip those */
+  const parent = containerEl.parentElement;
+  if (!parent || containerEl.closest('.cm-table-widget, .table-cell-wrapper')) return;
+
   // Only show banners in embeds when allowed
   const embed = isEmbedded(containerEl);
   if (
@@ -63,7 +68,7 @@ const postprocessor: MarkdownPostProcessor = (el, ctx) => {
     if (hasBanner(docId)) {
       updateBanner(props, docId);
     } else {
-      createBanner(props, containerEl.parentElement!, docId);
+      createBanner(props, parent, docId);
     }
   } else {
     destroyBanner(docId);

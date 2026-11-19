@@ -25,6 +25,8 @@ const WITHOUT_BANNER_CLASS = 'without-banner';
 export const leafBannerMap: Record<string, LeafBannerEntry> = {};
 
 export const createBanner = (bannerProps: BannerProps, container: HTMLElement, id: string) => {
+  if (!container) return;
+
   const cls = [WRAPPER_CLASS];
   cls.push(bannerProps.source ? WITH_BANNER_CLASS : WITHOUT_BANNER_CLASS);
   if (bannerProps.embed === 'internal') cls.push(IN_INTERNAL_EMBED_CLASS);
