@@ -26,17 +26,6 @@ interface ImageViewState {
   state: { file: string };
 }
 
-interface RenderSection {
-  el: HTMLElement;
-  rendered: boolean;
-  html: string;
-}
-
-interface PreviewRenderer {
-  sections: RenderSection[];
-  queueRender: () => void;
-}
-
 declare module 'obsidian' {
   interface Editor {
     cm: EditorView;
@@ -51,14 +40,12 @@ declare module 'obsidian' {
   }
 
   interface MarkdownFileInfo {
-    data: string;
     leaf: WorkspaceLeaf;
     file: TFile;
   }
 
   interface MarkdownPreviewView {
     docId: string;
-    renderer: PreviewRenderer;
   }
 
   interface Vault {

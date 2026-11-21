@@ -1,9 +1,10 @@
 import type { MarkdownPostProcessor } from 'obsidian';
 import {
   createBanner,
-  hasBanner,
+  isBannerAttached,
   updateBanner,
   destroyBanner,
+  pruneDetachedBanners,
   shouldDisplayBanner
 } from 'src/banner';
 import type { BannerProps, Embedded } from 'src/banner';
@@ -12,21 +13,14 @@ import { plug } from 'src/main';
 import { getSetting } from 'src/settings';
 import { iterateMarkdownLeaves, registerSettingChangeEvent } from 'src/utils';
 
-/* BUG: This doesn't rerender banners in internal embeds properly.
-Reload app or manually edit the view/contents to fix */
+/* Fully rerender every reading view so internal embeds rebuild too (marking only some sections
+dirty left embedded notes' banners stale). Banners inside emptied sections are dropped here and
+recreated by the post-processor */
 const rerender = () => {
   for (const leaf of plug.app.workspace.getLeavesOfType('markdown')) {
-    const { previewMode } = leaf.view;
-    if (!previewMode?.renderer) continue;
-    const sections = previewMode.renderer.sections.filter((s) => (
-      s.el.querySelector('pre.frontmatter, .internal-embed')
-    ));
-    for (const section of sections) {
-      section.rendered = false;
-      section.html = '';
-    }
-    previewMode.renderer.queueRender();
+    leaf.view.previewMode?.rerender(true);
   }
+  pruneDetachedBanners();
 };
 
 const isEmbedded = (containerEl: HTMLElement): Embedded => {
@@ -68,9 +62,10 @@ const postprocessor: MarkdownPostProcessor = (el, ctx) => {
       embed,
       viewType: 'reading'
     };
-    if (hasBanner(docId)) {
+    if (isBannerAttached(docId)) {
       updateBanner(props, docId);
     } else {
+      destroyBanner(docId);
       createBanner(props, parent, docId);
     }
   } else {

@@ -9,22 +9,17 @@ export const saveSettings = async (changed: Partial<BannerSettings> = {}) => {
   await plug.saveData(plug.settings);
   rawSettings.set(plug.settings);
   plug.events.trigger('setting-change', changed);
-  console.log(plug.settings);
 };
 
 export const loadSettings = async () => {
   const data = (await plug.loadData()) ?? {};
+  // Drop nulls so defaults apply, and keys no longer in the settings schema
   for (const [key, val] of Object.entries(data)) {
-    if (val === null) delete data[key];
+    if (val === null || !Object.hasOwn(DEFAULT_SETTINGS, key)) delete data[key];
   }
 
   // Apply default settings where needed
-  const settings = Object.assign(
-    {},
-    DEFAULT_SETTINGS,
-    data,
-    { version: plug.manifest.version }
-  ) as BannerSettings;
+  const settings = Object.assign({}, DEFAULT_SETTINGS, data) as BannerSettings;
 
   for (const [key, val] of Object.entries(settings) as [keyof BannerSettings, unknown][]) {
     if (

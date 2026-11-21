@@ -69,6 +69,18 @@ export const destroyBanner = (id: string) => {
 
 export const hasBanner = (id: string): boolean => !!leafBannerMap[id];
 
+// Whether a tracked banner is still in the DOM (a rerender can remove its container's contents)
+export const isBannerAttached = (id: string): boolean => (
+  !!leafBannerMap[id]?.wrapper.isConnected
+);
+
+// Destroy tracked banners whose elements were removed from the DOM
+export const pruneDetachedBanners = () => {
+  for (const id of Object.keys(leafBannerMap)) {
+    if (!isBannerAttached(id)) destroyBanner(id);
+  }
+};
+
 export const unloadAllBanners = () => {
   for (const id of Object.keys(leafBannerMap)) {
     destroyBanner(id);

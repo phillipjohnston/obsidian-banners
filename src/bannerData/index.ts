@@ -65,7 +65,18 @@ const WRITE_MAP: Record<keyof BannerData, string> = {
   lock: 'lock'
 } as const;
 
-const YAML_REGEX = /^---\n(.*?)\n---/s;
+const YAML_DELIMITER = /^---\s*$/;
+
+// Pull the raw frontmatter block out of an editor document
+const getYamlFromState = (state: EditorState): string => {
+  const { doc } = state;
+  if (!YAML_DELIMITER.test(doc.line(1).text)) return '';
+  for (let n = 2; n <= doc.lines; n++) {
+    const line = doc.line(n);
+    if (YAML_DELIMITER.test(line.text)) return doc.sliceString(doc.line(2).from, line.from);
+  }
+  return '';
+};
 
 const getYamlKey = (suffix: string) => {
   const prefix = getSetting('frontmatterField');
@@ -96,13 +107,11 @@ export const extractBannerDataFromFile = (file: TFile): BannerData => {
   return extractBannerData(frontmatter, file);
 };
 
-// Helper to parse raw frontmatter to get banner metadata
-/* BUG: Undos, redos, and source frontmatter edits do not have the latest frontmatter in the
-editing view, causing desynced banner data to pass through until an extra change is done */
+/* Helper to parse raw frontmatter to get banner metadata. Reads the transaction's own document
+rather than the view's cached text, which lags behind undos, redos, and source-mode edits */
 export const extractBannerDataFromState = (state: EditorState): BannerData => {
-  const { data, file } = state.field(editorInfoField);
-  const match = data?.match(YAML_REGEX);
-  const yaml = match ? match[1] : '';
+  const { file } = state.field(editorInfoField);
+  const yaml = getYamlFromState(state);
   try {
     const frontmatter = (parseYaml(yaml) ?? {}) as Record<string, unknown>;
     return extractBannerData(frontmatter, file!);

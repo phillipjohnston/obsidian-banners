@@ -7,8 +7,7 @@
     "start": "tsx esbuild.config.ts",
     "build": "tsx esbuild.config.ts prod",
     "prepare": "husky install",
-    "lint": "eslint .",
-    "bump": "tsx bump.ts"
+    "lint": "eslint ."
   },
   "keywords": [],
   "author": "",
@@ -25,7 +24,6 @@
     "@tsconfig/svelte": "^5.0.2",
     "@types/lodash": "^4.14.198",
     "@types/node": "^20.5.9",
-    "@types/semver": "^7.5.3",
     "@types/twemoji-parser": "^13.1.1",
     "@typescript-eslint/eslint-plugin": "^6.6.0",
     "@typescript-eslint/parser": "^6.6.0",
@@ -41,7 +39,6 @@
     "husky": "^8.0.0",
     "lint-staged": "^14.0.1",
     "sass": "^1.66.1",
-    "semver": "^7.5.4",
     "svelte": "^4.2.0",
     "svelte-preprocess": "^5.0.4",
     "tsx": "^3.12.7",

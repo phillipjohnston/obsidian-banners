@@ -4,12 +4,7 @@ import { plug } from 'src/main';
 import IconModal from 'src/modals/IconModal';
 import LocalImageModal from 'src/modals/LocalImageModal';
 import UpsertHeaderModal from 'src/modals/UpsertHeaderModal';
-import { getSetting } from 'src/settings';
 import downloadBanner, { canRunCommand as canRunDownloadBannerCmd } from './downloadBanner';
-import pasteBanner, {
-  canRunCommand as canRunPasteBannerCmd,
-  downloadBannerInstead
-} from './pasteBanner';
 
 const commands: Command[] = [
   {
@@ -28,18 +23,6 @@ const commands: Command[] = [
       const file = plug.app.workspace.getActiveFile();
       if (checking) return !!(file && extractBannerDataFromFile(file).source);
       updateBannerData(file!, { source: undefined, x: undefined, y: undefined });
-    }
-  },
-  {
-    id: 'banners:pasteBanner',
-    name: 'Paste banner from clipboard',
-    checkCallback(checking) {
-      if (checking) return canRunPasteBannerCmd();
-      if (getSetting('autoDownloadPastedBanners')) {
-        downloadBannerInstead();
-      } else {
-        pasteBanner();
-      }
     }
   },
   {

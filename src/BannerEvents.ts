@@ -11,7 +11,7 @@ export default class BannerEvents extends Events {
   }
 
   on(name: 'setting-change', callback: (changed: Partial<BannerSettings>) => void): EventRef {
-    return super.on(name, callback);
+    return super.on(name, callback as (...data: unknown[]) => unknown);
   }
 
   trigger(name: 'setting-change', data: Partial<BannerSettings>): void {

@@ -68,23 +68,28 @@
 </header>
 
 <style lang="scss">
-  // NOTE: This styling rule here may cause side effects to the editing view. Let's hope it doesn't
-  /* BUG: On mobile, there is a horizontal scrolling issue where a small empty space can be
-  scrolled on the right. Unsure if this is due to this or the banner's size */
-  :global(.cm-scroller) { flex-direction: column; }
+  // Stack the banner above the editor content (only in editors that hold a banner)
+  :global(.cm-scroller:has(> .obsidian-banner-wrapper)) { flex-direction: column; }
 
-  // Parent banner wrapper styling
-  :global(.obsidian-banner-wrapper) { position: relative; }
-  :global(.obsidian-banner-wrapper.with-banner:not(.in-internal-embed)) {
-    width: calc(100% + 2 * var(--file-margins));
-    margin: calc(-1 * var(--file-margins));
-    margin-bottom: var(--file-margins);
+  /* Parent banner wrapper styling. The banner bleeds out over the view's padding with negative
+  margins and an auto width, so it fills the padding box exactly instead of relying on a
+  `100% + margins` width that can overshoot. Obsidian's `--file-margins` is shorthand
+  (`y x`) on most views, so use the per-axis variables; sidebar views only override the
+  shorthand, with a single value */
+  :global(.obsidian-banner-wrapper) {
+    position: relative;
+    --banners-margin-x: var(--file-margins-x);
+    --banners-margin-y: var(--file-margins-y);
   }
-  :global(.is-mobile .obsidian-banner-wrapper.with-banner:not(.in-internal-embed)) {
-    width: calc(100% + 2 * var(--size-4-5));
-    margin: calc(-1 * var(--size-4-5));
-    margin-top: calc(-1 * var(--size-4-2));
-    margin-bottom: var(--size-4-2);
+  :global(:is(.mod-primary-split, .mod-secondary-split) .obsidian-banner-wrapper) {
+    --banners-margin-x: var(--file-margins);
+    --banners-margin-y: var(--file-margins);
+  }
+  :global(.obsidian-banner-wrapper.with-banner:not(.in-internal-embed)) {
+    width: auto;
+    align-self: stretch;
+    margin: calc(-1 * var(--banners-margin-y)) calc(-1 * var(--banners-margin-x));
+    margin-bottom: var(--banners-margin-y);
   }
   :global(.obsidian-banner-wrapper.with-banner.in-popover) {
     margin-bottom: 0;
