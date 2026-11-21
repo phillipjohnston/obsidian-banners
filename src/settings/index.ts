@@ -4,7 +4,6 @@ import { SettingsTab } from './SettingsTab';
 import { rawSettings } from './store';
 import { DEFAULT_SETTINGS, LENGTH_SETTINGS, TEXT_SETTINGS } from './structure';
 import type { BannerSettings, LengthValue } from './structure';
-import { areSettingsOutdated, updateSettings } from './updater';
 
 export const saveSettings = async (changed: Partial<BannerSettings> = {}) => {
   await plug.saveData(plug.settings);
@@ -14,9 +13,10 @@ export const saveSettings = async (changed: Partial<BannerSettings> = {}) => {
 };
 
 export const loadSettings = async () => {
-  // Update settings from an older version if needed
-  const data = await plug.loadData();
-  if (areSettingsOutdated(data)) updateSettings(data);
+  const data = (await plug.loadData()) ?? {};
+  for (const [key, val] of Object.entries(data)) {
+    if (val === null) delete data[key];
+  }
 
   // Apply default settings where needed
   const settings = Object.assign(

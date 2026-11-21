@@ -66,7 +66,6 @@ const WRITE_MAP: Record<keyof BannerData, string> = {
 } as const;
 
 const YAML_REGEX = /^---\n(.*?)\n---/s;
-const LEGACY_REGEX = /^!\[\[.+\]\]$/;
 
 const getYamlKey = (suffix: string) => {
   const prefix = getSetting('frontmatterField');
@@ -121,18 +120,4 @@ export const updateBannerData = async (file: TFile, bannerData: Partial<BannerDa
       frontmatter[yamlKey] = val;
     }
   });
-};
-
-// Helper to update a banner's source legacy syntax to the current syntax
-export const updateLegacyBannerSource = async (file: TFile): Promise<boolean> => {
-  let changed = false;
-  await plug.app.fileManager.processFrontMatter(file, (frontmatter) => {
-    const { source } = extractBannerData(frontmatter, file);
-    if (source && LEGACY_REGEX.test(source)) {
-      const key = getYamlKey(WRITE_MAP.source);
-      frontmatter[key] = source.slice(1);
-      changed = true;
-    }
-  });
-  return changed;
 };

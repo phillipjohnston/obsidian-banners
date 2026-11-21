@@ -1,6 +1,5 @@
 <script lang="ts">
   import { flushImageCache } from 'src/banner/utils';
-  import UpdateLegacySourceModal from 'src/modals/UpdateLegacySourceModal';
   import ButtonSetting from './components/ButtonSetting.svelte';
   import CssLengthFragment from './components/CSSLengthFragment.svelte';
   import Depends from './components/Depends.svelte';
@@ -12,7 +11,6 @@
 
   let isImageCacheBtnDisabled = false;
 
-  const openLegacySourceModal = () => new UpdateLegacySourceModal().open();
   const handleImageCacheButton = () => {
     flushImageCache();
     isImageCacheBtnDisabled = true;
@@ -280,13 +278,6 @@
     <b>Download banner in note to vault</b> command for a note with a remote banner URL.
   </span>
 </ToggleSetting>
-<ButtonSetting text="Update banner sources" onClick={openLegacySourceModal}>
-  <span slot="name">Update legacy source syntax</span>
-  <span slot="description">
-    If you used Banners 1.x in the past, you may need to update the syntax for your banners'
-    sources across your notes. This will help you do that automatically in one go.
-  </span>
-</ButtonSetting>
 <ButtonSetting
   text="Flush banner cache"
   disabled={isImageCacheBtnDisabled}
