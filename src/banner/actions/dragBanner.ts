@@ -39,6 +39,7 @@ const dragBanner: DragBannerAction = (img, params) => {
   } = params;
   let draggable = _draggable;
   let dragging = false;
+  let moved = false;
   let isVerticalDrag = false;
   let imageSize = { width: 0, height: 0 };
   let prev = { x: 0, y: 0 };
@@ -51,6 +52,7 @@ const dragBanner: DragBannerAction = (img, params) => {
     const [x, y] = getMousePos(e);
     prev = { x, y };
     dragging = true;
+    moved = false;
 
     // Get "drag area" dimensions (image size with "covered" area, then subtract image dimensions)
     const {
@@ -73,6 +75,11 @@ const dragBanner: DragBannerAction = (img, params) => {
     const delta = { x: prev.x - x, y: prev.y - y };
     prev = { x, y };
 
+    // An image that fits exactly has nothing to drag
+    const range = isVerticalDrag ? imageSize.height : imageSize.width;
+    if (range <= 0 || !(isVerticalDrag ? delta.y : delta.x)) return;
+    moved = true;
+
     // Calculate the drag offset and add this result to the object-position percentages
     const drag = {
       x: isVerticalDrag ? 0 : delta.x / imageSize.width,
@@ -89,7 +96,8 @@ const dragBanner: DragBannerAction = (img, params) => {
     if (!dragging) return;
 
     dragging = false;
-    const detail = isVerticalDrag ? { y: objectPos.y } : { x: objectPos.x };
+    // A click is not a drag, and must not change the note
+    const detail = !moved ? {} : isVerticalDrag ? { y: objectPos.y } : { x: objectPos.x };
     img.dispatchEvent(new CustomEvent<Partial<BannerDataWrite>>('dragBannerEnd', { detail }));
   };
 
@@ -117,7 +125,10 @@ const dragBanner: DragBannerAction = (img, params) => {
   const toggleDragListeners = (newDraggable: boolean) => {
     draggable = newDraggable;
     if (draggable) addDragListeners();
-    else removeDragListeners();
+    else {
+      dragging = false;
+      removeDragListeners();
+    }
   };
 
   // Toggle listeners

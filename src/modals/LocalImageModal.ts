@@ -7,6 +7,8 @@ import { getSetting } from 'src/settings';
 import { DEFAULT_SETTINGS } from 'src/settings/structure';
 import LocalImageSuggestion from './LocalImageSuggestion.svelte';
 
+const isImage = (file: TFile) => IMAGE_EXTENSIONS.includes(file.extension.toLowerCase());
+
 export default class LocalImageModal extends FuzzySuggestModal<TFile> {
   activeFile: TFile;
   path: string;
@@ -24,8 +26,8 @@ export default class LocalImageModal extends FuzzySuggestModal<TFile> {
   private getImagesInFolder(folder: TFolder): TFile[] {
     return folder.children.reduce((files, abFile) => {
       if (abFile instanceof TFolder) {
-        files.push(...this.getImagesInFolder(folder));
-      } else if (abFile instanceof TFile && IMAGE_EXTENSIONS.includes(abFile.extension)) {
+        files.push(...this.getImagesInFolder(abFile));
+      } else if (abFile instanceof TFile && isImage(abFile)) {
         files.push(abFile);
       }
       return files;
@@ -35,7 +37,7 @@ export default class LocalImageModal extends FuzzySuggestModal<TFile> {
   getItems(): TFile[] {
     if (this.path === DEFAULT_SETTINGS.bannersFolder) {
       return this.app.vault.getFiles()
-        .filter((file) => IMAGE_EXTENSIONS.includes(file.extension));
+        .filter(isImage);
     }
 
     const folder = this.app.vault.getAbstractFileByPath(this.path);

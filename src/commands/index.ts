@@ -1,5 +1,5 @@
 import type { Command } from 'obsidian';
-import { extractBannerDataFromFile, updateBannerData } from 'src/bannerData';
+import { extractBannerDataFromFile, hasHeaderProperty, updateBannerData } from 'src/bannerData';
 import { plug } from 'src/main';
 import IconModal from 'src/modals/IconModal';
 import LocalImageModal from 'src/modals/LocalImageModal';
@@ -75,7 +75,7 @@ const commands: Command[] = [
     name: 'Remove header',
     checkCallback(checking) {
       const file = plug.app.workspace.getActiveFile();
-      if (checking) return !!(file && extractBannerDataFromFile(file).header !== undefined);
+      if (checking) return !!(file && hasHeaderProperty(file));
       updateBannerData(file!, { header: undefined });
     }
   }

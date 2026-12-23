@@ -1,5 +1,5 @@
-import type { EditorState } from '@codemirror/state';
-import { editorInfoField, parseYaml } from 'obsidian';
+import type { EditorState, Text } from '@codemirror/state';
+import { Notice, editorInfoField, parseYaml } from 'obsidian';
 import type { TFile } from 'obsidian';
 import { plug } from '../main';
 import { getSetting } from '../settings';
@@ -68,8 +68,7 @@ const WRITE_MAP: Record<keyof BannerData, string> = {
 const YAML_DELIMITER = /^---\s*$/;
 
 // Pull the raw frontmatter block out of an editor document
-const getYamlFromState = (state: EditorState): string => {
-  const { doc } = state;
+export const getYamlFromDoc = (doc: Text): string => {
   if (!YAML_DELIMITER.test(doc.line(1).text)) return '';
   for (let n = 2; n <= doc.lines; n++) {
     const line = doc.line(n);
@@ -101,6 +100,11 @@ export const extractBannerData = (
   return data;
 };
 
+// Whether a file sets its own header, even if it isn't shown
+export const hasHeaderProperty = (file: TFile): boolean => (
+  plug.app.metadataCache.getFileCache(file)?.frontmatter?.[getYamlKey('header')] !== undefined
+);
+
 // Helper to extract banner data from a given file
 export const extractBannerDataFromFile = (file: TFile): BannerData => {
   const { frontmatter } = plug.app.metadataCache.getFileCache(file) ?? {};
@@ -111,7 +115,7 @@ export const extractBannerDataFromFile = (file: TFile): BannerData => {
 rather than the view's cached text, which lags behind undos, redos, and source-mode edits */
 export const extractBannerDataFromState = (state: EditorState): BannerData => {
   const { file } = state.field(editorInfoField);
-  const yaml = getYamlFromState(state);
+  const yaml = getYamlFromDoc(state.doc);
   try {
     const frontmatter = (parseYaml(yaml) ?? {}) as Record<string, unknown>;
     return extractBannerData(frontmatter, file!);
@@ -122,11 +126,18 @@ export const extractBannerDataFromState = (state: EditorState): BannerData => {
 
 // Upsert banner data into the frontmatter with its associated field
 export const updateBannerData = async (file: TFile, bannerData: Partial<BannerDataWrite>) => {
-  await plug.app.fileManager.processFrontMatter(file, async (frontmatter) => {
-    for (const [dataKey, val] of Object.entries(bannerData) as [keyof BannerData, any][]) {
-      const suffix = WRITE_MAP[dataKey];
-      const yamlKey = getYamlKey(suffix);
-      frontmatter[yamlKey] = val;
-    }
-  });
+  const changes = Object.entries(bannerData) as [keyof BannerData, unknown][];
+  if (!changes.length) return;
+  try {
+    await plug.app.fileManager.processFrontMatter(file, (frontmatter) => {
+      for (const [dataKey, val] of changes) {
+        const yamlKey = getYamlKey(WRITE_MAP[dataKey]);
+        if (val === undefined) delete frontmatter[yamlKey];
+        else frontmatter[yamlKey] = val;
+      }
+    });
+  } catch (error) {
+    new Notice(`Couldn't update the banner of "${file.basename}". Are its properties valid?`);
+    console.error(error);
+  }
 };

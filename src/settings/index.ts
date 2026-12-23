@@ -13,6 +13,7 @@ export const saveSettings = async (changed: Partial<BannerSettings> = {}) => {
 
 export const loadSettings = async () => {
   const data = (await plug.loadData()) ?? {};
+  const stored = JSON.stringify(data);
   // Drop nulls so defaults apply, and keys no longer in the settings schema
   for (const [key, val] of Object.entries(data)) {
     if (val === null || !Object.hasOwn(DEFAULT_SETTINGS, key)) delete data[key];
@@ -28,9 +29,10 @@ export const loadSettings = async () => {
     ) delete settings[key];
   }
 
-  // Load up settings and settings tab
+  // Load up settings and settings tab. Only write the file when something was cleaned up
   plug.settings = settings;
-  await saveSettings();
+  if (JSON.stringify(settings) === stored) rawSettings.set(settings);
+  else await saveSettings();
   prepareCssSettingListener();
   plug.addSettingTab(new SettingsTab());
 };

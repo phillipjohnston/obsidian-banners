@@ -28,7 +28,7 @@
   } = $settings);
   let objectPos = { x, y };
   let hovering = false;
-  let draggable = !bannerDragModifier;
+  let draggable = false;
   let dragging = false;
 
   const hoverOn = () => { hovering = true; };
@@ -45,10 +45,13 @@
   let dragParam: boolean;
   $: {
     if (lock) dragParam = false;
-    if (embed === 'internal') dragParam = enableDragInInternalEmbed;
-    if (embed === 'popover') dragParam = enableDragInPopover;
-    dragParam = true;
+    else if (embed === 'internal') dragParam = enableDragInInternalEmbed;
+    else if (embed === 'popover') dragParam = enableDragInPopover;
+    else dragParam = true;
   }
+
+  // With a modifier key, `toggleDrag` changes this while the key is held
+  $: draggable = dragParam && bannerDragModifier === 'None';
 
   let dragBannerParams: DragParams;
   $: dragBannerParams = {

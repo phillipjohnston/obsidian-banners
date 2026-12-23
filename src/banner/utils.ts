@@ -6,16 +6,15 @@ const FILE_REGEX = /^\[\[.+\]\]/;
 const imageCache: Record<string, string> = {};
 
 const getInternalImage = (link: string, currentPath: string) => {
-  const file = plug.app.metadataCache.getFirstLinkpathDest(link.slice(2, -2), currentPath);
+  const linkpath = link.slice(2, link.indexOf(']]')).split('|')[0].trim();
+  const file = plug.app.metadataCache.getFirstLinkpathDest(linkpath, currentPath);
   if (!file) {
     throw new Error(`${link} file does not exist!`);
-  } else if (!IMAGE_EXTENSIONS.includes(file.extension)) {
+  } else if (!IMAGE_EXTENSIONS.includes(file.extension.toLowerCase())) {
     throw new Error(`${file.name} is not an image!`);
   }
 
-  const resourcePath = plug.app.vault.getResourcePath(file);
-  imageCache[file.path] = resourcePath;
-  return resourcePath;
+  return plug.app.vault.getResourcePath(file);
 };
 
 const getRemoteImage = async (src: string) => {

@@ -12,7 +12,6 @@ export interface BannerProps extends BannerData {
 
 interface LeafBannerEntry {
   banner: Banner;
-  container: HTMLElement;
   wrapper: HTMLElement;
 }
 
@@ -40,7 +39,7 @@ export const createBanner = (bannerProps: BannerProps, container: HTMLElement, i
 
   try {
     container.prepend(wrapper);
-    leafBannerMap[id] = { banner, container, wrapper };
+    leafBannerMap[id] = { banner, wrapper };
   } catch (error) {
     new Notice('Unable to add a banner to the leaflet!');
     console.error(error);
@@ -61,9 +60,10 @@ export const updateBanner = (bannerProps: Partial<BannerProps>, id: string) => {
 
 export const destroyBanner = (id: string) => {
   if (!leafBannerMap[id]) return;
-  const { banner, container } = leafBannerMap[id];
+  const { banner, wrapper } = leafBannerMap[id];
   banner.$destroy();
-  container.querySelector(`.${WRAPPER_CLASS}`)?.remove();
+  // Not by class: the container can also hold the banner of an embedded note
+  wrapper.remove();
   delete leafBannerMap[id];
 };
 
