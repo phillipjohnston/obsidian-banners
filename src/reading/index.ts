@@ -49,7 +49,14 @@ const postprocessor: MarkdownPostProcessor = (el, ctx) => {
     (embed === 'popover' && !getSetting('showInPopover'))
   ) return;
 
-  const file = plug.app.metadataCache.getFirstLinkpathDest(sourcePath, '/')!;
+  /* Other plugins render text that doesn't belong to a note (e.g. the Pandoc plugin when
+  publishing). There is no file to take a header or image from, so there is no banner either */
+  const file = plug.app.metadataCache.getFirstLinkpathDest(sourcePath, '/');
+  if (!file) {
+    destroyBanner(docId);
+    return;
+  }
+
   const bannerData = extractBannerData(frontmatter, file);
   if (embed === 'internal' && !getSetting('showHeaderInInternalEmbed')) {
     bannerData.header = '';
